@@ -433,5 +433,5 @@ if __name__=='__main__':
         from demo_data import seed,seed_resources
         seed(db);seed_resources(db)
     else:threading.Thread(target=collector,daemon=True).start()
-    server=ControlHTTPServer(('127.0.0.1',int(os.environ.get('CONTROL_PORT','8790'))),Handler)
+    server=ControlHTTPServer((os.environ.get('CONTROL_BIND','127.0.0.1'),int(os.environ.get('CONTROL_PORT','8790'))),Handler)
     server.serve_forever()

@@ -1,0 +1,6 @@
+**
+!*.py
+!static/
+!static/**
+!scripts/
+!scripts/install_agent.py

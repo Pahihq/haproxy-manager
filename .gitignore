@@ -12,3 +12,5 @@ __pycache__/
 id_rsa*
 id_ed25519*
 known_hosts*
+
+!.env.example

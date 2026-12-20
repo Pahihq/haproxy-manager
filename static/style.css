@@ -41,34 +41,34 @@
 
 /* WOW HAProxy visual system */
 :root {
-  --bg: #f3f5fa;
+  --bg: #f6f5f3;
   --surface: #fff;
-  --surface-2: #f4f6fb;
-  --ink: #17233b;
-  --muted: #4f5c73;
-  --subtle: #58667c;
-  --line: #dce3ee;
-  --control-line: #8795ae;
-  --primary: #2857bd;
-  --primary-hover: #2048a0;
+  --surface-2: #f0efed;
+  --ink: #222225;
+  --muted: #58585f;
+  --subtle: #62626a;
+  --line: #dedde0;
+  --control-line: #85858e;
+  --primary: #694711;
+  --primary-hover: #52380d;
   --primary-ink: #fff;
-  --soft: #edf2ff;
+  --soft: #f3e9d7;
   --healthy: #17684d;
   --danger: #a42a40;
   --danger-soft: #fff0f2;
   --warning: #794a0c;
   --warning-soft: #fff5e0;
-  --focus: #2857bd;
+  --focus: #694711;
   --c0: #2b58bd;
   --c1: #167666;
   --c2: #9e521c;
   --c3: #8052aa;
   --c4: #267490;
   --c5: #9b3d68;
-  --nav: #111827;
-  --nav-ink: #d2daf0;
-  --nav-muted: #a6b2cf;
-  --radius: 16px;
+  --nav: #1b1b1e;
+  --nav-ink: #d6d6db;
+  --nav-muted: #a6a6af;
+  --radius: 10px;
   --shadow: 0 15px 44px #11182724;
   --text-small: 12px;
   --text-base: 14px;
@@ -76,31 +76,31 @@
 }
 
 :root[data-theme=dark] {
-  --bg: #101623;
-  --surface: #172132;
-  --surface-2: #1c283b;
-  --ink: #edf2ff;
-  --muted: #b7c3d9;
-  --subtle: #aab8d2;
-  --line: #334058;
-  --control-line: #7989a9;
-  --primary: #abc2ff;
-  --primary-hover: #c3d3ff;
-  --primary-ink: #101d3c;
-  --soft: #213356;
+  --bg: #141416;
+  --surface: #1b1b1e;
+  --surface-2: #242428;
+  --ink: #eeeeef;
+  --muted: #a6a6af;
+  --subtle: #a6a6af;
+  --line: #36363d;
+  --control-line: #777780;
+  --primary: #edc078;
+  --primary-hover: #f6d69f;
+  --primary-ink: #26221b;
+  --soft: #352b1e;
   --healthy: #85d9b8;
   --danger: #ffacba;
   --danger-soft: #3b2637;
   --warning: #ffd594;
   --warning-soft: #352c26;
-  --focus: #abc2ff;
-  --c0: #a5baff;
+  --focus: #edc078;
+  --c0: #edc078;
   --c1: #75d7b8;
   --c2: #ffc088;
   --c3: #d8affb;
   --c4: #86d4ed;
   --c5: #f4a8cc;
-  --nav: #0c1220;
+  --nav: #1b1b1e;
   --shadow: 0 15px 44px #0006;
 }
 
@@ -122,33 +122,33 @@ p, h1, h2, h3 { overflow-wrap: anywhere; }
 #page-title { width: fit-content; }
 #page-title:focus { outline-offset: 4px; }
 
-#sidebar { border-inline-end: 1px solid #26314a; padding-top: 23px; }
+#sidebar { border-inline-end: 1px solid #36363d; padding-top: 23px; }
 #sidebar .brand { display: inline-flex; align-self: flex-start; margin-inline: 8px; margin-bottom: 30px; }
-.brand { color: #f4f6ff; white-space: nowrap; }
+.brand { color: #eeeeef; white-space: nowrap; }
 .brand b { color: inherit; font-weight: 500; }
-.brand .relay-mark rect, .login-mobile-brand .relay-mark rect { fill: #abc2ff; }
+.brand .relay-mark rect, .login-mobile-brand .relay-mark rect { fill: #edc078; }
 .brand .relay-mark path, .brand .relay-mark circle,
-.login-mobile-brand .relay-mark path, .login-mobile-brand .relay-mark circle { stroke: #14213d; }
-#sidebar :focus-visible, .login-story :focus-visible { outline-color: #abc2ff; }
+.login-mobile-brand .relay-mark path, .login-mobile-brand .relay-mark circle { stroke: #26221b; }
+#sidebar :focus-visible, .login-story :focus-visible { outline-color: #edc078; }
 .nav-button { position: relative; margin: 3px 0; min-height: 44px; font-size: 13px; }
-.nav-button:hover, .sidebar-close:hover { background: #222f49; color: #fff; }
-.nav-button.active { background: #263d6a; color: #f4f6ff; font-weight: 650; }
+.nav-button:hover, .sidebar-close:hover { background: #29292d; color: #fff; }
+.nav-button.active { background: #352b1e; color: #eeeeef; font-weight: 650; }
 .nav-button.active::before {
   content: "";
   position: absolute;
   inset: 10px auto 10px 0;
   width: 3px;
   border-radius: 0 3px 3px 0;
-  background: #abc2ff;
+  background: #edc078;
 }
-.nav-button.active svg { color: #abc2ff; }
+.nav-button.active svg { color: #edc078; }
 .nav-button .nav-count { color: inherit; }
 .sidebar-help { display: flex; align-items: center; gap: 8px; padding: 18px 8px; }
-.sidebar-help > span { color: #abc2ff; margin: 0; }
-.sidebar-help button { color: #d2daf0; text-align: start; font-size: var(--text-small); }
-.sidebar-bottom .avatar { background: #263d6a; color: #d9e5ff; }
-#logout { color: #d2daf0; }
-#logout:hover { background: #222f49; }
+.sidebar-help > span { color: #edc078; margin: 0; }
+.sidebar-help button { color: #d6d6db; text-align: start; font-size: var(--text-small); }
+.sidebar-bottom .avatar { background: #352b1e; color: #edc078; }
+#logout { color: #d6d6db; }
+#logout:hover { background: #29292d; }
 .topbar { height: 64px; }
 .topbar-right { gap: 6px; }
 .breadcrumb, .updated { font-size: var(--text-small); }
@@ -252,7 +252,7 @@ pre { max-width: 100%; }
 .login-intro { max-width: 570px; }
 .login-intro p { margin: 0; color: #d2def8; font-size: 16px; }
 .login-intro .login-intro-title {
-  color: #f4f6ff;
+  color: #eeeeef;
   font-size: clamp(36px, 4.3vw, 66px);
   line-height: 1.06;
   font-weight: 670;
@@ -266,7 +266,7 @@ pre { max-width: 100%; }
   background:
     linear-gradient(#43588455 1px, transparent 1px) 0 0/24px 24px,
     linear-gradient(90deg, #43588455 1px, transparent 1px) 0 0/24px 24px,
-    linear-gradient(90deg, #7494dd, #abc2ff) 50% 50%/76% 2px no-repeat;
+    linear-gradient(90deg, #7494dd, #edc078) 50% 50%/76% 2px no-repeat;
 }
 .login-diagram i {
   position: absolute;
@@ -274,13 +274,13 @@ pre { max-width: 100%; }
   width: 13px;
   height: 13px;
   transform: translate(-50%, -50%);
-  border: 2px solid #abc2ff;
+  border: 2px solid #edc078;
   border-radius: 50%;
   background: #192944;
 }
 .login-diagram i:nth-child(1) { inset-inline-start: 12%; }
 .login-diagram i:nth-child(2) { inset-inline-start: 37%; }
-.login-diagram i:nth-child(3) { inset-inline-start: 63%; width: 26px; height: 26px; background: #abc2ff; box-shadow: 0 0 0 10px #abc2ff23; }
+.login-diagram i:nth-child(3) { inset-inline-start: 63%; width: 26px; height: 26px; background: #edc078; box-shadow: 0 0 0 10px #abc2ff23; }
 .login-diagram i:nth-child(4) { inset-inline-start: 88%; }
 .login-form-wrap { width: 100%; max-width: none; padding: 28px; }
 .login-form-wrap form { max-width: 400px; padding: clamp(22px, 3vw, 38px); background: var(--surface); border: 1px solid var(--line); border-radius: 18px; }
@@ -439,7 +439,7 @@ pre { max-width: 100%; }
 .drawer .form-section h3 { display: flex; align-items: center; gap: 8px; }
 .drawer .form-section { margin-block-end: 14px; }
 .route-identity-fields { gap: 12px; }
-.login-story { border-inline-end: 7px solid #abc2ff; }
+.login-story { border-inline-end: 7px solid #edc078; }
 
 @media (max-width: 940px) {
   .access-layout { grid-template-columns: minmax(0, 1fr); }
@@ -463,4 +463,67 @@ pre { max-width: 100%; }
 .status-note .pending-actions .primary:hover { background: var(--primary-hover); }
 @media (max-width: 760px) {
   .pending-actions { justify-content: flex-start; }
+}
+
+/* Graphite console */
+:root[data-theme=dark] button.primary {
+  background: #eeeeef;
+  border-color: #eeeeef;
+  color: #242428;
+}
+
+:root[data-theme=dark] button.primary:hover:not(:disabled) {
+  background: #fff;
+  border-color: #fff;
+}
+
+.workspace {
+  max-width: 1440px;
+  font-variant-numeric: tabular-nums;
+}
+
+.summary-value, h1 { text-wrap: balance; }
+h1 { font-size: clamp(29px, 3vw, 36px); }
+.login-mobile-brand { display: flex; align-items: center; color: var(--ink); }
+
+@media (min-width: 1001px) {
+  #app { display: block; }
+  #sidebar {
+    position: static;
+    width: auto;
+    height: auto;
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    padding: 0 max(32px, calc((100vw - 1376px) / 2));
+    border-inline-end: 0;
+    border-block-end: 1px solid var(--line);
+    overflow: visible;
+  }
+  #sidebar .brand { margin: 12px 0; }
+  #navigation {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    border-block-start: 1px solid #36363d;
+  }
+  #navigation .nav-button {
+    width: auto;
+    border-radius: 0;
+    margin: 0;
+    padding-inline: 12px;
+  }
+  #navigation .nav-button.active { color: #edc078; background: transparent; }
+  #navigation .nav-button.active::before {
+    inset: auto 0 0;
+    width: auto;
+    height: 2px;
+    border-radius: 0;
+  }
+  .sidebar-help { display: none; }
+  .sidebar-bottom { grid-row: 1; grid-column: 2; border: 0; padding: 0; margin: 0; }
+  #app .app-main { width: 100%; margin-inline-start: 0; }
+  .topbar { padding-inline: max(32px, calc((100vw - 1376px) / 2)); }
 }

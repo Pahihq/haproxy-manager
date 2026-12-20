@@ -1,0 +1,14 @@
+services:
+  manager:
+    build: .
+    environment:
+      CONTROL_ORIGIN: ${CONTROL_ORIGIN:-http://127.0.0.1:8790}
+      CONTROL_USERNAME: ${CONTROL_USERNAME:-admin}
+    ports:
+      - "127.0.0.1:8790:8790"
+    volumes:
+      - manager-data:/var/lib/haproxy-manager
+    restart: unless-stopped
+
+volumes:
+  manager-data:
