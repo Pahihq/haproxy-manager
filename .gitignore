@@ -1,0 +1,14 @@
+data/
+output/
+__pycache__/
+*.pyc
+*.db*
+*.key
+*password*
+.env
+.env.*
+*.pem
+*.sqlite*
+id_rsa*
+id_ed25519*
+known_hosts*

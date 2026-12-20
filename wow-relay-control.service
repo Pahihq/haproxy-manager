@@ -1,0 +1,27 @@
+[Unit]
+Description=WOW HAProxy Relay Control
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=wowrelay
+Group=wowrelay
+WorkingDirectory=/opt/haproxy-control
+Environment=CONTROL_DATA=/var/lib/wow-relay
+Environment=CONTROL_SSH_KEY=/var/lib/wow-relay/id_ed25519
+Environment=CONTROL_ORIGIN=https://haproxy.example.com
+Environment=CONTROL_PORT=8790
+ExecStart=/usr/bin/python3 /opt/haproxy-control/server.py
+Restart=on-failure
+RestartSec=3
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=yes
+ReadWritePaths=/var/lib/wow-relay
+UMask=0077
+LimitNOFILE=4096
+
+[Install]
+WantedBy=multi-user.target
