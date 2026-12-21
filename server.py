@@ -4,6 +4,7 @@ import math, base64, concurrent.futures, contextlib, datetime, hashlib, hmac, ht
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import urlparse, parse_qs
 import bootstrap
+from passkeys import PasskeyError, Passkeys
 from config_rules import valid_host,port,label,bandwidth,route_data,render
 
 ROOT=pathlib.Path(__file__).resolve().parent
@@ -16,6 +17,7 @@ LOCK=threading.RLock(); HOST_LOCKS={}; SESSIONS={}; ATTEMPTS={}
 STOP=threading.Event()
 DEMO=os.environ.get('CONTROL_DEMO')=='1'
 AUTH_SLOTS=threading.BoundedSemaphore(4)
+PASSKEYS = Passkeys(DATA / "passkeys.db", ORIGIN, "HAProxy Manager", os.environ.get("CONTROL_USERNAME", "admin")) if SECURE and not DEMO else None
 
 @contextlib.contextmanager
 def db():
@@ -270,7 +272,7 @@ class Handler(BaseHTTPRequestHandler):
         self.cancel_deadline()
         path=urlparse(self.path).path
         if path=='/api/session':
-            s=self.session();return self.reply(200,{'authenticated':bool(s),'csrf':s['csrf'] if s else None})
+            s=self.session();return self.reply(200,{'authenticated':bool(s),'csrf':s['csrf'] if s else None, 'passkeys': PASSKEYS is not None})
         if path.startswith('/api/'):
             if not self.api_identity():return self.reply(401,{'error':'Войдите в панель или передайте Bearer-токен'})
             if path=='/api/tokens':
@@ -286,10 +288,42 @@ class Handler(BaseHTTPRequestHandler):
                 try:return self.reply(200,state(int(parse_qs(urlparse(self.path).query).get('hours',['24'])[0])))
                 except ValueError as e:return self.reply(400,{'error':str(e)})
             return self.reply(404,{'error':'Не найдено'})
-        files={'/':'index.html','/app.js':'app.js','/style.css':'style.css','/help.js':'help.js','/monitor.js':'monitor.js'}
+        files={'/passkeys.js':'passkeys.js','/':'index.html','/app.js':'app.js','/style.css':'style.css','/help.js':'help.js','/monitor.js':'monitor.js'}
         if path not in files:return self.reply(404,{'error':'Не найдено'})
-        body=(ROOT/'static'/files[path]).read_bytes();self.send_response(200);self.send_header('Content-Type',{'/':'text/html; charset=utf-8','/app.js':'text/javascript; charset=utf-8','/style.css':'text/css; charset=utf-8','/help.js':'text/javascript; charset=utf-8','/monitor.js':'text/javascript; charset=utf-8'}[path]);self.send_header('Content-Length',str(len(body)));self.send_header('Cache-Control','no-cache');self.headers_security();self.end_headers()
+        body=(ROOT/'static'/files[path]).read_bytes();self.send_response(200);self.send_header('Content-Type',{'/passkeys.js':'text/javascript; charset=utf-8','/':'text/html; charset=utf-8','/app.js':'text/javascript; charset=utf-8','/style.css':'text/css; charset=utf-8','/help.js':'text/javascript; charset=utf-8','/monitor.js':'text/javascript; charset=utf-8'}[path]);self.send_header('Content-Length',str(len(body)));self.send_header('Cache-Control','no-cache');self.headers_security();self.end_headers()
         if self.command!='HEAD': self.wfile.write(body)
+    def create_session(self):
+        now = time.time()
+        token=secrets.token_urlsafe(32);sess={'csrf':secrets.token_urlsafe(24),'expires':now+43200}
+        with LOCK:
+            for old_token,old_session in list(SESSIONS.items()):
+                if old_session['expires']<=now:del SESSIONS[old_token]
+            while len(SESSIONS)>=256:SESSIONS.pop(next(iter(SESSIONS)))
+            SESSIONS[token]=sess
+        return self.reply(200,{'csrf':sess['csrf']},{'Set-Cookie':'relay_session='+token+'; Path=/; HttpOnly; SameSite=Strict; Max-Age=43200'+('; Secure' if SECURE else '')})
+
+    def passkey(self, path):
+        parts = path.split('/')
+        if not PASSKEYS or len(parts) != 5 or parts[3] not in ('register', 'login') or parts[4] not in ('options', 'finish'):
+            return self.reply(404, {'error': 'Ключи доступа недоступны'})
+        if self.headers.get('Origin') != ORIGIN:
+            return self.reply(403, {'error': 'Origin denied'})
+        register = parts[3] == 'register'
+        binding = ''
+        if register:
+            session = self.session()
+            if not session or not hmac.compare_digest(self.headers.get('X-CSRF-Token', ''), session['csrf']):
+                return self.reply(403, {'error': 'Войдите в панель'})
+            binding = session['csrf']
+        payload = self.body()
+        try:
+            if parts[4] == 'options':
+                return self.reply(200, PASSKEYS.options(register, binding))
+            PASSKEYS.finish(register, binding, payload)
+        except PasskeyError as error:
+            return self.reply(400, {'error': str(error)})
+        return self.reply(200, {}) if register else self.create_session()
+
     def do_POST(self):
         try:self.post()
         except (ValueError,KeyError,TypeError,sqlite3.IntegrityError) as e:self.reply(400,{'error':str(e)})
@@ -297,6 +331,8 @@ class Handler(BaseHTTPRequestHandler):
     def post(self):
         path=urlparse(self.path).path
         if self.headers.get('Origin') and self.headers['Origin']!=ORIGIN:return self.reply(403,{'error':'Origin denied'})
+        if path.startswith('/api/passkey/'):
+            return self.passkey(path)
         if path!='/api/login':
             sess=self.api_identity()
             if not sess:return self.reply(401,{'error':'Войдите в панель'})
@@ -318,13 +354,9 @@ class Handler(BaseHTTPRequestHandler):
                 stored=json.loads((DATA/'password.json').read_text());digest=hashlib.scrypt(password.encode(),salt=bytes.fromhex(stored['salt']),n=16384,r=8,p=1).hex()
             finally:AUTH_SLOTS.release()
             if not hmac.compare_digest(digest,stored['hash']) or not hmac.compare_digest(str(p.get('username','')),os.environ.get('CONTROL_USERNAME','admin')):return self.reply(401,{'error':'Неверный логин или пароль'})
-            token=secrets.token_urlsafe(32);sess={'csrf':secrets.token_urlsafe(24),'expires':now+43200}
             with LOCK:
-                for old_token,old_session in list(SESSIONS.items()):
-                    if old_session['expires']<=now:del SESSIONS[old_token]
-                while len(SESSIONS)>=256:SESSIONS.pop(next(iter(SESSIONS)))
-                SESSIONS[token]=sess;ATTEMPTS.pop(ip,None)
-            return self.reply(200,{'csrf':sess['csrf']},{'Set-Cookie':'relay_session='+token+'; Path=/; HttpOnly; SameSite=Strict; Max-Age=43200'+('; Secure' if SECURE else '')})
+                ATTEMPTS.pop(ip, None)
+            return self.create_session()
         sess=self.api_identity()
         if not sess:return self.reply(401,{'error':'Войдите в панель'})
         if not sess.get('api_token') and not hmac.compare_digest(self.headers.get('X-CSRF-Token',''),sess['csrf']):return self.reply(403,{'error':'Обновите страницу'})
