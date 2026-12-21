@@ -1,5 +1,6 @@
 **
 !*.py
+!requirements-auth.txt
 !static/
 !static/**
 !scripts/
