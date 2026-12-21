@@ -35,6 +35,7 @@ POST /hosts/rollback — {"id":"HOST_ID","version":123}; версия из state
 POST /hosts/probe — {"id":"HOST_ID"}; проверка направлений.
 POST /hosts/refresh — {"id":"HOST_ID"}; опрос метрик.
 POST /hosts/delete — {"id":"HOST_ID"}; сначала удалить направления и применить.
+POST /hosts/detach — {"id":"HOST_ID"}; исключить недоступный релей и его направления из панели без SSH. Конфигурация на релейном сервере сохраняется.
 
 POST /routes/save
   {"host_id":"HOST_ID","name":"Node","protocol":"tcp","listen_port":443,

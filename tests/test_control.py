@@ -96,6 +96,35 @@ class APITests(unittest.TestCase):
   status,p=self.request('hosts/preview',{'id':hid});self.assertEqual(status,200);self.assertIn('ge.example.com:443',p['config'])
   self.assertEqual(self.request('routes/save',dict(host_id=hid,name='Collision',listen_port=443,upstream='pl.example.com',upstream_port=443,sni='ge.example.com'))[0],400)
   self.assertEqual(self.request('routes/delete',{'id':r['id']})[0],200)
+ def test_detach_removes_unreachable_relay_and_routes_without_ssh(self):
+  self.login()
+  _, host = self.request('hosts/save', dict(name='Retired relay', address='192.0.2.11'))
+  hid = host['id']
+  payload = dict(host_id=hid, name='Pending route', listen_port=443,
+                 upstream='ge.example.com', upstream_port=443)
+  self.assertEqual(self.request('routes/save', payload)[0], 200)
+  with app.db() as c:
+   c.execute("UPDATE hosts SET status='online', last_seen=strftime('%s','now') WHERE id=?", (hid,))
+  self.assertEqual(self.request('hosts/detach', {'id': hid})[0], 400)
+  with app.db() as c:
+   c.execute("UPDATE hosts SET status='offline' WHERE id=?", (hid,))
+  self.assertEqual(self.request('hosts/delete', {'id': hid})[0], 400)
+  self.assertEqual(self.request('hosts/detach', {'id': hid}, csrf=False)[0], 403)
+
+  original = app.remote
+  def fail(*args):
+   self.fail('Detaching must not contact the relay')
+  app.remote = fail
+  try:
+   self.assertEqual(self.request('hosts/detach', {'id': hid})[0], 200)
+  finally:
+   app.remote = original
+
+  with app.db() as c:
+   self.assertIsNone(c.execute('SELECT id FROM hosts WHERE id=?', (hid,)).fetchone())
+   self.assertIsNone(c.execute('SELECT id FROM routes WHERE host_id=?', (hid,)).fetchone())
+   event = c.execute("SELECT message FROM history WHERE host_id=? AND action='delete'", (hid,)).fetchone()
+   self.assertIsNotNone(event)
  def test_atomic_apply_failure_does_not_commit(self):
   self.login();_,h=self.request('hosts/save',dict(name='Fail relay',address='192.0.2.2',ssh_user='root'))
   original=app.remote

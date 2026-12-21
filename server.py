@@ -160,7 +160,9 @@ def collect_host(host):
     try:
         result=remote(host,{'action':'stats'}); now=int(time.time())
         with db() as c:
-            c.execute("update hosts set status='online',error='',last_seen=? where id=?",(now,host['id']))
+            updated = c.execute("update hosts set status='online',error='',last_seen=? where id=?",(now,host['id']))
+            if not updated.rowcount:
+                return
             store_resources(c,host['id'],result.get('resources'),now)
             for r in get_routes(host['id']):
                 name='route_'+r['id']; row=next((x for x in result['rows'] if x.get('pxname')==name and x.get('svname')=='BACKEND'),None)
@@ -410,14 +412,29 @@ class Handler(BaseHTTPRequestHandler):
                 except Exception as e:return self.reply(200,{'id':hid,'installed':False,'error':str(e)})
                 return self.reply(200,{'id':hid,'installed':True})
             return self.reply(200,{'id':hid})
-        if path=='/api/hosts/delete':
-            hid=p['id']
-            with host_lock(hid),db() as c:
-                if c.execute('select count(*) from routes where host_id=?',(hid,)).fetchone()[0]:raise ValueError('Сначала удалите подключения и примените конфигурацию')
-                host=get_host(hid)
-                if host['revision']!=host['applied_revision']:raise ValueError('Сначала примените конфигурацию без подключений')
-                c.execute('delete from hosts where id=?',(hid,))
-            audit(hid,'delete','Сервер исключён из панели; HAProxy сохранён');return self.reply(200,{'ok':True})
+        if path in ('/api/hosts/delete', '/api/hosts/detach'):
+            hid = p['id']
+            detach = path == '/api/hosts/detach'
+            with host_lock(hid), db() as c:
+                c.execute('BEGIN IMMEDIATE')
+                host = c.execute('SELECT * FROM hosts WHERE id=?', (hid,)).fetchone()
+                if not host:
+                    raise ValueError('Сервер не найден')
+                if detach:
+                    if host['status'] == 'online' and (DEMO or time.time() - (host['last_seen'] or 0) < 90):
+                        raise ValueError('Сервер в сети. Удалите направления и примените конфигурацию.')
+                    removed = c.execute('DELETE FROM routes WHERE host_id=?', (hid,)).rowcount
+                    message = f'Сервер исключён без подключения. Удалено направлений: {removed}.'
+                else:
+                    if c.execute('SELECT 1 FROM routes WHERE host_id=? LIMIT 1', (hid,)).fetchone():
+                        raise ValueError('Сначала удалите подключения и примените конфигурацию')
+                    if host['revision'] != host['applied_revision']:
+                        raise ValueError('Сначала примените конфигурацию без подключений')
+                    message = 'Сервер исключён из панели; HAProxy сохранён'
+                c.execute('DELETE FROM hosts WHERE id=?', (hid,))
+                c.execute('INSERT INTO history(ts,host_id,action,message) VALUES (?,?,?,?)',
+                          (int(time.time()), hid, 'delete', message))
+            return self.reply(200, {'ok': True})
         if path=='/api/routes/save':
             hid=p['host_id'];get_host(hid);rid=p.get('id') or secrets.token_hex(6)
             with host_lock(hid),db() as c:
